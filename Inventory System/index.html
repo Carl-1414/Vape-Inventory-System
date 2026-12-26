@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <title>Stockroom — Vape inventory</title>
+  <style>
+    :root { color-scheme:light; --ink:#202a24; --muted:#707972; --line:#dfded6; --paper:#fffefa; --canvas:#f3f1eb; --green:#18543c; --green-soft:#e8efe9; --amber:#916115; --amber-soft:#f7eed9; --red:#a44949; --red-soft:#fbebeb; --shadow:0 12px 34px #20382b12; --rust:#b4603d; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--canvas); color:var(--ink); font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif }
+    button,input,select { font:inherit }
+    button { cursor:pointer }
+    .app { min-height:100vh; display:grid; grid-template-columns:232px minmax(0,1fr) }
+    aside { background:#18382d; color:#f5f2e9; border-right:1px solid #18382d; padding:25px 16px; display:flex; flex-direction:column; gap:30px }
+    .brand { display:flex; gap:11px; align-items:center; padding:0 8px; font-weight:700; letter-spacing:-.02em; font-size:16px }
+    .brand-mark { width:31px;height:31px; display:grid;place-items:center;border-radius:5px;background:#d6a66c;color:#18382d;font-size:17px }
+    .nav-label { color:#9caea4; text-transform:uppercase; letter-spacing:.12em; font-size:9px; font-weight:700; padding:0 10px; margin-bottom:8px }
+    .nav-item { display:flex; align-items:center; gap:12px; width:100%; padding:10px 11px; border:0; background:transparent; color:#c0cdc5; border-radius:4px; text-align:left; margin:2px 0 }
+    .nav-item:hover { background:#214537; color:#fff }
+    .nav-item.active { background:#2a4c3e; color:#fff; font-weight:650; box-shadow:inset 2px 0 #d6a66c }
+    .nav-icon { width:17px; text-align:center; font-size:16px }
+    .side-note { margin-top:auto; background:#214537; border:1px solid #315747; border-radius:5px; padding:13px; color:#c1cec5; font-size:12px }
+    .side-note strong { color:#fff; display:block; margin-bottom:4px }
+    main { min-width:0; padding:29px clamp(20px,4vw,54px) 50px; max-width:1600px; width:100%; margin:0 auto }
+    .topline { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px }
+    .crumb { color:#89918b; font-size:12px }
+    .user { display:flex; align-items:center; gap:9px; color:#68716b; font-size:12px; border:0; background:transparent; padding:3px 4px; border-radius:20px }
+    .user:hover { background:#eef3ef }
+    .avatar { background:#e7e6da; color:var(--green); width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700 }
+    h1 { font-family:Georgia,"Times New Roman",serif; font-size:31px; letter-spacing:-.035em; line-height:1.12; margin:0 0 6px; font-weight:500 }
+    .subtitle { color:var(--muted); margin:0 }
+    .heading-row { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:24px }
+    .actions { display:flex; gap:9px }
+    .btn { border:1px solid #d8d7cf; border-radius:4px; padding:9px 13px; background:var(--paper); color:#39443d; font-weight:600; font-size:12px; box-shadow:none }
+    .btn:hover { border-color:#adbcb0; background:#f6f7f1 }
+    .btn.primary { background:var(--green); border-color:var(--green); color:#fff }
+    .btn.primary:hover { background:#12452f }
+    .btn.small { padding:6px 9px; font-size:11px }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; margin-bottom:25px }
+    .stat { background:var(--paper); border:1px solid var(--line); border-radius:5px; padding:16px 17px; min-height:96px }
+    .stat-label { font-size:11px; color:var(--muted); margin-bottom:10px }
+    .stat-value { font-size:24px; letter-spacing:-.035em; font-weight:650; line-height:1; font-variant-numeric:tabular-nums }
+    .stat-foot { color:#9aa19c; font-size:10px; margin-top:7px }
+    .brands { margin:0 0 17px }
+    .brands-head { display:flex; align-items:center; justify-content:space-between; margin:0 1px 9px }
+    .brands-title { font-size:12px; font-weight:650 }
+    .brand-list { display:flex; gap:8px; overflow:auto; padding:1px 1px 4px }
+    .brand-card { background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:9px 12px; min-width:120px; text-align:left; color:#48534b; white-space:nowrap }
+    .brand-card:hover { border-color:#b7cbbc }
+    .brand-card.active { background:var(--green-soft); border-color:#b9d2c1; color:var(--green) }
+    .brand-card strong { display:block; font-size:11px; font-weight:650 }
+    .brand-card small { display:block; color:#939b95; font-size:10px; margin-top:3px }
+    .panel { background:var(--paper); border:1px solid var(--line); border-radius:5px; overflow:visible }
+    .view[hidden] { display:none !important }
+    .sales-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:0 0 20px }
+    .report-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin:0 0 18px }
+    .report-card { background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--rust); border-radius:4px; padding:15px 16px }
+    .report-card h2 { font-size:12px; margin:0 0 12px; font-weight:650 }
+    .report-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+    .report-metrics span { display:block; color:var(--muted); font-size:10px; margin-bottom:4px }
+    .report-metrics strong { font-size:15px; font-weight:650; font-variant-numeric:tabular-nums }
+    .report-download { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:14px; padding-top:11px; border-top:1px solid var(--line); color:var(--muted); font-size:10px }
+    .panel-head { padding:17px 18px 13px; display:flex; justify-content:space-between; align-items:center; gap:16px }
+    .panel-title { font-weight:650; font-size:14px }
+    .panel-sub { color:#929a94; font-size:11px; margin-top:2px }
+    .tools { display:flex; gap:8px; align-items:center }
+    .search-wrap { position:relative }
+    .search-wrap span { position:absolute; left:10px; top:7px; color:#909992; font-size:14px }
+    .search { width:205px; padding:8px 10px 8px 30px; border:1px solid var(--line); border-radius:7px; outline:none; font-size:12px; color:var(--ink); background:white }
+    .search:focus, input:focus,select:focus { border-color:#8bb29b; box-shadow:0 0 0 3px #245f4913; outline:none }
+    .filter { padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:#fff; color:#535d56; font-size:12px }
+    .table-wrap { overflow:auto }
+    table { border-collapse:collapse; width:100%; min-width:690px }
+    th { color:#8c958e; font-size:10px; text-transform:uppercase; letter-spacing:.065em; font-weight:650; background:#fbfcfb; text-align:left; padding:10px 17px; border-top:1px solid #f0f1ef; border-bottom:1px solid var(--line) }
+    td { padding:12px 17px; border-bottom:1px solid #eff1ee; vertical-align:middle }
+    tbody tr:last-child td { border-bottom:0 }
+    tbody tr:hover { background:#fcfdfc }
+    .product-cell { display:flex; flex-direction:column; gap:2px }
+    .product-name { font-weight:620; font-size:12px }
+    .flavor { color:#8b938d; font-size:11px }
+    .tag { display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:4px 8px; font-size:10px; font-weight:600; white-space:nowrap }
+    .tag::before { content:""; width:5px;height:5px;border-radius:50%;background:currentColor }
+    .tag.count { background:var(--amber-soft); color:var(--amber) }
+    .tag.ok { background:var(--green-soft);color:var(--green) }
+    .tag.low { background:var(--amber-soft);color:var(--amber) }
+    .tag.out { background:var(--red-soft);color:var(--red) }
+    .money { font-variant-numeric:tabular-nums; font-weight:570 }
+    .qty { font-variant-numeric:tabular-nums; color:#4b554e }
+    .row-actions { display:flex; gap:6px; justify-content:flex-end }
+    .empty { text-align:center; color:#8a928c; padding:40px 10px; font-size:12px }
+    .table-foot { border-top:1px solid var(--line); padding:11px 17px; display:flex; justify-content:space-between; color:#89918b; font-size:11px }
+    .toast { position:fixed; bottom:22px; right:22px; background:#24392e; color:white; border-radius:8px; padding:11px 15px; box-shadow:var(--shadow); font-size:12px; opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none }
+    .toast.show { opacity:1; transform:translateY(0) }
+    dialog { border:0; border-radius:12px; padding:0; width:min(460px,calc(100vw - 30px)); box-shadow:0 24px 80px #15251c35; color:var(--ink) }
+    dialog.wide { width:min(590px,calc(100vw - 30px)) }
+    .restock-list { max-height:54vh; overflow:auto; border:1px solid var(--line); border-radius:8px }
+    .restock-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 11px; border-bottom:1px solid var(--line) }
+    .restock-row:last-child { border-bottom:0 }
+    .restock-name { min-width:0 }
+    .restock-name strong { display:block; font-size:12px; font-weight:600 }
+    .restock-name small { color:#8c958e; font-size:10px }
+    .qty-controls { display:flex; align-items:center; gap:9px; flex-shrink:0 }
+    .qty-controls button { border:1px solid var(--line); width:29px; height:29px; border-radius:7px; background:white; color:#3d5144; font-size:17px; line-height:1 }
+    .qty-controls button:hover:not(:disabled) { background:var(--green-soft); border-color:#c3d7c9 }
+    .qty-controls button:disabled { color:#c6cbc7; cursor:not-allowed }
+    .qty-controls span { min-width:25px; text-align:center; font-variant-numeric:tabular-nums; font-size:12px; font-weight:650 }
+    dialog::backdrop { background:#18241d66; backdrop-filter:blur(2px) }
+    .modal-head { padding:19px 21px 14px; border-bottom:1px solid var(--line); display:flex;justify-content:space-between;align-items:center }
+    .modal-head h2 { margin:0; font-size:16px; letter-spacing:-.02em }
+    .x { border:0;background:transparent;color:#7d8780;font-size:20px;line-height:1;padding:2px 4px }
+    .modal-body { padding:18px 21px 21px }
+    .field { margin-bottom:13px }
+    .field label { display:block; font-size:11px; color:#626d65; font-weight:600; margin-bottom:5px }
+    .field input,.field select { width:100%; border:1px solid var(--line); border-radius:7px; padding:9px 10px; color:var(--ink); background:#fff; font-size:12px }
+    .field textarea { width:100%; min-height:185px; resize:vertical; border:1px solid var(--line); border-radius:7px; padding:10px; color:var(--ink); background:#fff; font-family:inherit; font-size:12px; line-height:1.55; outline:none }
+    .field textarea:focus { border-color:#8bb29b; box-shadow:0 0 0 3px #245f4913 }
+    .field-row { display:grid; grid-template-columns:1fr 1fr; gap:11px }
+    .help { color:#929a94; font-size:10px; margin:6px 0 0 }
+    .modal-actions { display:flex;justify-content:flex-end;gap:8px;margin-top:19px }
+    .mobile-bar { display:none }
+    @media(max-width:900px) { .app{grid-template-columns:66px minmax(0,1fr)} aside{padding:20px 9px;align-items:center}.brand{padding:0}.brand-name,.nav-label,.nav-text,.side-note{display:none}.nav-item{justify-content:center;padding:11px 7px}.nav-icon{font-size:17px}.stats{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:600px) { .app{display:block;padding-bottom:62px} aside{display:none} main{padding:18px 14px 35px}.topline{margin-bottom:21px}.heading-row{align-items:flex-start;flex-direction:column;margin-bottom:18px}h1{font-size:24px}.actions{width:100%}.actions .btn{flex:1}.stats{gap:8px;margin-bottom:17px}.sales-kpis{gap:8px}.sales-kpis .stat{padding:12px 8px}.sales-kpis .stat-value{font-size:18px}.sales-kpis .stat-label{font-size:10px}.report-grid{gap:8px}.report-card{padding:12px 9px}.report-card h2{font-size:11px}.report-metrics{gap:4px}.report-metrics span{font-size:9px}.report-metrics strong{font-size:12px}.stat{padding:12px;min-height:82px}.stat-value{font-size:21px}.panel-head{align-items:flex-start;flex-direction:column;padding:14px 13px 11px}.tools{width:100%}.search-wrap{flex:1}.search{width:100%}.filter{max-width:125px}.mobile-bar{position:fixed;bottom:0;left:0;right:0;z-index:2;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}.mobile-bar button{border:0;background:transparent;color:#6d7771;font-size:9px;display:grid;gap:3px;justify-items:center}.mobile-bar span{font-size:16px}.user{font-size:0}.avatar{font-size:11px} }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">S</div><span class="brand-name">stockroom</span></div>
+    <div><div class="nav-label">Workspace</div><button class="nav-item active" id="inventoryNav"><span class="nav-icon">▦</span><span class="nav-text">Inventory</span></button><button class="nav-item" id="salesNav"><span class="nav-icon">↗</span><span class="nav-text">Sales activity</span></button><button class="nav-item" id="utangNav"><span class="nav-icon">◷</span><span class="nav-text">Utang</span></button></div>
+    <div class="side-note"><strong>Simple stock tracking</strong>Keep your flavor counts up to date as stock comes in and goes out.</div>
+  </aside>
+  <main>
+    <div class="topline"><div class="crumb">Workspace&nbsp; / &nbsp;<strong id="crumbSection" style="color:#4b554e;font-weight:550">Inventory</strong></div><button class="user" id="profileButton" type="button" aria-label="Edit owner profile"><span class="avatar" id="profileAvatar">O</span><span id="profileName">Owner</span></button></div>
+    <section class="view" id="inventoryView">
+    <div class="heading-row"><div><h1>Inventory</h1><p class="subtitle">Browse brands, then manage each flavor.</p></div><div class="actions"><button class="btn" id="restockBtn">＋ Restock</button><button class="btn primary" id="addBtn">＋ Add brand</button></div></div>
+    <section class="stats" aria-label="Inventory overview">
+      <div class="stat"><div class="stat-label">Product flavors</div><div class="stat-value" id="statProducts">—</div><div class="stat-foot">Across all product lines</div></div>
+      <div class="stat"><div class="stat-label">Units on hand</div><div class="stat-value" id="statUnits">—</div><div class="stat-foot">Counted stock only</div></div>
+      <div class="stat"><div class="stat-label">Need a stock count</div><div class="stat-value" id="statNeed">—</div><div class="stat-foot">Set an opening quantity</div></div>
+      <div class="stat"><div class="stat-label">Low or out of stock</div><div class="stat-value" id="statLow">—</div><div class="stat-foot">At or below your alert level</div></div>
+    </section>
+    <section class="brands"><div class="brands-head"><div class="brands-title">Brands <span id="brandCount" style="color:#9aa19c;font-weight:500"></span></div></div><div class="brand-list" id="brandList"></div></section>
+    <section class="panel">
+      <div class="panel-head"><div><div class="panel-title" id="listTitle">Flavor list</div><div class="panel-sub">Each flavor has its own stock count and price</div></div><div class="tools"><div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="Search flavor" aria-label="Search flavor"></div><select class="filter" id="filter" aria-label="Filter inventory"><option value="all">All stock</option><option value="needs">Needs count</option><option value="low">Low stock</option><option value="out">Out of stock</option><option value="in">In stock</option></select></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Brand / flavor</th><th>Stock status</th><th>On hand</th><th>Puhunan</th><th>Usual price</th><th style="text-align:right">Quick action</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>No flavors match this view.</div></div>
+      <div class="table-foot"><span id="rowCount"></span><span>Prices and stock can be edited anytime</span></div>
+    </section>
+    </section>
+    <section class="view" id="salesView" hidden>
+      <div class="heading-row"><div><h1>Sales activity</h1><p class="subtitle">A running record of sales entered in Stockroom.</p></div><div class="actions"><button class="btn" id="backToInventory">← Back to inventory</button></div></div>
+      <section class="sales-kpis" aria-label="Sales summary">
+        <div class="stat"><div class="stat-label">Sales recorded</div><div class="stat-value" id="salesOrders">0</div><div class="stat-foot">Individual sale entries</div></div>
+        <div class="stat"><div class="stat-label">Units sold</div><div class="stat-value" id="salesUnits">0</div><div class="stat-foot">Total quantity sold</div></div>
+        <div class="stat"><div class="stat-label">Sales value</div><div class="stat-value" id="salesValue">₱0</div><div class="stat-foot">From entries with a selling price</div></div>
+      </section>
+      <section class="report-grid" aria-label="Sales reports">
+        <article class="report-card"><h2>This week</h2><div class="report-metrics"><div><span>Sales</span><strong id="weekTotal">₱0</strong></div><div><span>Collected</span><strong id="weekPaid">₱0</strong></div><div><span>Utang</span><strong id="weekDebt">₱0</strong></div></div><div class="report-download"><span>Monday to today</span><button class="btn small" data-report-download="week">Download CSV</button></div></article>
+        <article class="report-card"><h2>This month</h2><div class="report-metrics"><div><span>Sales</span><strong id="monthTotal">₱0</strong></div><div><span>Collected</span><strong id="monthPaid">₱0</strong></div><div><span>Utang</span><strong id="monthDebt">₱0</strong></div></div><div class="report-download"><span>1st of month to today</span><button class="btn small" data-report-download="month">Download CSV</button></div></article>
+      </section>
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Recent sales</div><div class="panel-sub">Newest entries first</div></div><div class="tools"><label for="salesBrandFilter" class="panel-sub">Brand</label><select class="filter" id="salesBrandFilter" aria-label="Filter sales by brand"><option value="all">All brands</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Date and time</th><th>Brand / flavor</th><th>Customer</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead><tbody id="salesRows"></tbody></table><div class="empty" id="salesEmpty" hidden>No sales recorded yet. Record a sale from inventory to see it here.</div></div><div class="table-foot"><span id="salesRowCount">0 sale entries</span><span>Saved in this browser</span></div></section>
+    </section>
+    <section class="view" id="utangView" hidden>
+      <div class="heading-row"><div><h1>Utang</h1><p class="subtitle">Track unpaid and partially paid sales.</p></div><div class="actions"><button class="btn" id="backToInventoryFromUtang">← Back to inventory</button></div></div>
+      <section class="sales-kpis" aria-label="Outstanding balance summary"><div class="stat"><div class="stat-label">Outstanding balance</div><div class="stat-value" id="utangBalance">₱0</div><div class="stat-foot">Remaining across priced sales</div></div><div class="stat"><div class="stat-label">Open sale entries</div><div class="stat-value" id="utangCount">0</div><div class="stat-foot">Unpaid or partially paid</div></div><div class="stat"><div class="stat-label">Customers named</div><div class="stat-value" id="utangCustomers">0</div><div class="stat-foot">Unique customer names</div></div></section>
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Outstanding sales</div><div class="panel-sub">Change a payment status when the customer pays</div></div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Brand / flavor</th><th>Total</th><th>Paid</th><th>Balance</th><th>Payment status</th></tr></thead><tbody id="utangRows"></tbody></table><div class="empty" id="utangEmpty" hidden>No outstanding utang. Unpaid and half-paid sales will appear here.</div></div><div class="table-foot"><span id="utangRowCount">0 open entries</span><span>Update status as payments come in</span></div></section>
+    </section>
+  </main>
+</div>
+<div class="mobile-bar"><button id="mobileInventory"><span>▦</span>Inventory</button><button id="mobileRestock"><span>＋</span>Restock</button><button id="mobileAdd"><span>◉</span>Add brand</button><button id="mobileSales"><span>↗</span>Sales</button><button id="mobileUtang"><span>◷</span>Utang</button></div>
+<dialog id="modal"><form id="itemForm"><div class="modal-head"><h2 id="modalTitle">Add brand and flavors</h2><button class="x" type="button" id="closeModal" aria-label="Close">×</button></div><div class="modal-body" id="modalFields"></div></form></dialog>
+<dialog id="profileModal"><form id="profileForm"><div class="modal-head"><h2>Owner profile</h2><button class="x" type="button" id="closeProfile" aria-label="Close">×</button></div><div class="modal-body"><div class="field"><label for="ownerNameInput">Display name</label><input id="ownerNameInput" maxlength="40" required></div><div class="modal-actions"><button type="button" class="btn" id="cancelProfile">Cancel</button><button class="btn primary">Save profile</button></div></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+  const seed = [
+    {line:'MAC 1500',flavor:'Orange',price:250,legacy:'Sold'}, {line:'MAC 1500',flavor:'Bubblegum',price:250,legacy:'Sold'}, {line:'MAC 1500',flavor:'Coconut Milk',price:null,legacy:'Sold'}, {line:'MAC 1500',flavor:'Mango',price:null,legacy:'Sold'}, {line:'MAC 1500',flavor:'Sweet Corn',price:null,legacy:'Sold'}, {line:'MAC 1500',flavor:'Vanilla Milkshake',price:null,legacy:'Sold'}, {line:'MAC 1500',flavor:'Watermelon',price:null,legacy:''}, {line:'MAC 1500',flavor:'Black Currant',price:null,legacy:''}, {line:'MAC 1500',flavor:'Strawberry',price:null,legacy:'Sold'}, {line:'MAC 1500',flavor:'Lychee',price:null,legacy:''}, {line:'MAC 1500',flavor:'Cheesecake',price:250,legacy:'Sold'}, {line:'MAC 1500',flavor:'Grapes',price:250,legacy:'Sold'},
+    {line:'AURVIN 1400',flavor:'Grapes',price:280,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Cheese Cake',price:280,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Lychee Ice',price:280,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Straberry Ice',price:280,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Banana Ice',price:300,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Black Currant',price:280,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Watermelon Ice',price:280,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Triple Mango',price:280,legacy:'SOLD'}, {line:'AURVIN 1400',flavor:'Mixed Berries',price:280,legacy:'Sold'}, {line:'AURVIN 1400',flavor:'Peach',price:null,legacy:''},
+    {line:'BLACK BATT',flavor:'V5',price:300,legacy:'Sold'},
+    {line:'XBLACK POD FORMULA',flavor:'Mixed Berries',price:null,legacy:'Sold not paid'}, {line:'XBLACK POD FORMULA',flavor:'Sea Salt Lemon',price:250,legacy:'Sold'}, {line:'XBLACK POD FORMULA',flavor:'Grapes',price:null,legacy:''}, {line:'XBLACK POD FORMULA',flavor:'Rainbow Punch',price:null,legacy:''}, {line:'XBLACK POD FORMULA',flavor:'Black Currant',price:null,legacy:''}, {line:'XBLACK POD FORMULA',flavor:'Straberry',price:null,legacy:''}, {line:'XBLACK POD FORMULA',flavor:'Pineaapple Straberry',price:250,legacy:'Sold'}, {line:'XBLACK POD FORMULA',flavor:'Watermelon',price:null,legacy:''}, {line:'XBLACK POD FORMULA',flavor:'Mango',price:null,legacy:''}, {line:'XBLACK POD FORMULA',flavor:'Blueberry',price:null,legacy:''}
+  ].map((x,i)=>({id:'p'+(i+1),...x,cost:null,qty:null,threshold:2}));
+  const KEY='stockroom-v1', SALES_KEY='stockroom-sales-v1', PROFILE_KEY='stockroom-owner-v1';
+  let items;
+  try { items=JSON.parse(localStorage.getItem(KEY)) || seed; } catch { items=seed; }
+  let sales=[];
+  try { sales=(JSON.parse(localStorage.getItem(SALES_KEY)) || []).map(s=>({...s,customer:s.customer||'',paymentStatus:s.paymentStatus||'full'})); } catch { sales=[]; }
+  let ownerName=localStorage.getItem(PROFILE_KEY)||'Owner';
+  let filter='all', query='', editId=null, selectedBrand='all', restockBrand='all', salesBrand='all', toastTimer;
+  const money=n=>n==null||n===''?'—':'₱'+Number(n).toLocaleString('en-PH',{maximumFractionDigits:2});
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(items));
+  const saveSales=()=>localStorage.setItem(SALES_KEY,JSON.stringify(sales));
+  const saleTotal=s=>s.unitPrice==null?null:Number(s.unitPrice)*Number(s.quantity||0);
+  const salePaid=s=>{const total=saleTotal(s);if(total===null)return null;return s.paymentStatus==='full'?total:s.paymentStatus==='half'?total/2:0;};
+  const saleBalance=s=>{const total=saleTotal(s),paid=salePaid(s);return total===null||paid===null?null:total-paid;};
+  const paymentLabel=s=>({full:'Paid in full',half:'Half paid',unpaid:'Unpaid'})[s]||'Unpaid';
+  function applyOwner(){document.getElementById('profileName').textContent=ownerName;document.getElementById('profileAvatar').textContent=(ownerName.trim()[0]||'O').toUpperCase();}
+  function periodStart(period,now=new Date()){if(period==='week'){const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));return start;}return new Date(now.getFullYear(),now.getMonth(),1);}
+  function summarizePeriod(rows){return {total:rows.reduce((sum,s)=>sum+(saleTotal(s)||0),0),paid:rows.reduce((sum,s)=>sum+(salePaid(s)||0),0),debt:rows.reduce((sum,s)=>sum+(saleBalance(s)||0),0)};}
+  const status=item=>item.qty===null?'needs':item.qty===0?'out':item.qty<=Number(item.threshold||0)?'low':'in';
+  const statusLabel=s=>({needs:'Needs count',out:'Out of stock',low:'Low stock',in:'In stock'})[s];
+  function render(){
+    const known=items.filter(x=>x.qty!==null); document.getElementById('statProducts').textContent=items.length;
+    document.getElementById('statUnits').textContent=known.reduce((a,x)=>a+Number(x.qty||0),0).toLocaleString();
+    document.getElementById('statNeed').textContent=items.filter(x=>x.qty===null).length;
+    document.getElementById('statLow').textContent=items.filter(x=>['low','out'].includes(status(x))).length;
+    const brands=[...new Set(items.map(x=>x.line))].sort((a,b)=>a.localeCompare(b));
+    const brandList=document.getElementById('brandList'); brandList.innerHTML='';
+    const addBrandCard=(name,count)=>{const b=document.createElement('button');b.className='brand-card'+(selectedBrand===name?' active':'');b.dataset.brand=name;b.innerHTML=`<strong>${escapeHtml(name)}</strong><small>${count} flavor${count===1?'':'s'}</small>`;brandList.append(b);};
+    addBrandCard('all',items.length); brandList.lastChild.querySelector('strong').textContent='All brands';
+    brands.forEach(name=>addBrandCard(name,items.filter(x=>x.line===name).length));
+    document.getElementById('brandCount').textContent=`(${brands.length})`;
+    document.getElementById('listTitle').textContent=selectedBrand==='all'?'All flavors':selectedBrand+' flavors';
+    const filtered=items.filter(x=>{const s=status(x), hit=(x.line+' '+x.flavor).toLowerCase().includes(query.toLowerCase()), brandOk=selectedBrand==='all'||x.line===selectedBrand;return brandOk&&hit&&(filter==='all'||(filter==='needs'&&s==='needs')||(filter==='low'&&s==='low')||(filter==='out'&&s==='out')||(filter==='in'&&s==='in'));});
+    const body=document.getElementById('rows'); body.innerHTML='';
+    filtered.forEach(x=>{const s=status(x),tr=document.createElement('tr'); tr.innerHTML=`<td><div class="product-cell"><span class="product-name"></span><span class="flavor"></span></div></td><td><span class="tag ${s}">${statusLabel(s)}</span></td><td class="qty">${x.qty===null?'—':Number(x.qty).toLocaleString()}</td><td class="money">${money(x.cost)}</td><td class="money">${money(x.price)}</td><td><div class="row-actions"><button class="btn small" data-action="${x.qty===null?'count':'sale'}" data-id="${x.id}">${x.qty===null?'Set count':'Record sale'}</button><button class="btn small" data-action="edit" data-id="${x.id}" aria-label="Edit flavor">Edit</button></div></td>`;tr.querySelector('.product-name').textContent=x.line;tr.querySelector('.flavor').textContent=x.flavor;body.append(tr);});
+    document.getElementById('empty').hidden=filtered.length>0; document.getElementById('rowCount').textContent=`Showing ${filtered.length} of ${items.length} flavors`;
+  }
+  function renderSales(){
+    const body=document.getElementById('salesRows'),ordered=[...sales].sort((a,b)=>new Date(b.date)-new Date(a.date));body.innerHTML='';
+    const brandSelect=document.getElementById('salesBrandFilter'),brandNames=[...new Set([...items.map(x=>x.line),...sales.map(s=>s.line)])].sort((a,b)=>a.localeCompare(b));
+    brandSelect.innerHTML='<option value="all">All brands</option>'+brandNames.map(b=>`<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');brandSelect.value=brandNames.includes(salesBrand)?salesBrand:'all';salesBrand=brandSelect.value;
+    const selected=ordered.filter(s=>salesBrand==='all'||s.line===salesBrand);
+    document.getElementById('salesOrders').textContent=selected.length.toLocaleString();
+    document.getElementById('salesUnits').textContent=selected.reduce((sum,s)=>sum+Number(s.quantity||0),0).toLocaleString();
+    document.getElementById('salesValue').textContent=money(selected.reduce((sum,s)=>sum+(saleTotal(s)||0),0));
+    const now=new Date(),weekStart=periodStart('week',now),monthStart=periodStart('month',now);
+    const periodReport=start=>summarizePeriod(selected.filter(s=>new Date(s.date)>=start&&new Date(s.date)<=now));
+    const week=periodReport(weekStart),month=periodReport(monthStart);document.getElementById('weekTotal').textContent=money(week.total);document.getElementById('weekPaid').textContent=money(week.paid);document.getElementById('weekDebt').textContent=money(week.debt);document.getElementById('monthTotal').textContent=money(month.total);document.getElementById('monthPaid').textContent=money(month.paid);document.getElementById('monthDebt').textContent=money(month.debt);
+    selected.forEach(s=>{const tr=document.createElement('tr'),date=new Date(s.date);tr.innerHTML=`<td>${Number.isNaN(date.getTime())?'':date.toLocaleString()}</td><td><div class="product-cell"><span class="product-name"></span><span class="flavor"></span></div></td><td>${escapeHtml(s.customer||'—')}</td><td class="qty">${Number(s.quantity).toLocaleString()}</td><td class="money">${saleTotal(s)===null?'—':money(saleTotal(s))}</td><td><span class="tag ${s.paymentStatus==='full'?'ok':s.paymentStatus==='half'?'low':'out'}">${paymentLabel(s.paymentStatus)}</span></td>`;tr.querySelector('.product-name').textContent=s.line;tr.querySelector('.flavor').textContent=s.flavor;body.append(tr);});
+    document.getElementById('salesEmpty').hidden=selected.length>0;document.getElementById('salesRowCount').textContent=`${selected.length} sale ${selected.length===1?'entry':'entries'}`;
+    renderUtang();
+  }
+  function downloadReport(period){
+    const now=new Date(),start=periodStart(period,now),filtered=sales.filter(s=>(salesBrand==='all'||s.line===salesBrand)&&new Date(s.date)>=start&&new Date(s.date)<=now).sort((a,b)=>new Date(a.date)-new Date(b.date)),summary=summarizePeriod(filtered);
+    const csvValue=value=>{let text=String(value??'');if(/^[=+@-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+    const amount=value=>value==null?'':Number(value).toFixed(2);
+    const lines=[
+      ['Report',period==='week'?'Weekly sales':'Monthly sales'],
+      ['Brand',salesBrand==='all'?'All brands':salesBrand],
+      ['Period start',start.toLocaleDateString()],['Period end',now.toLocaleDateString()],
+      ['Sales value',amount(summary.total)],['Collected',amount(summary.paid)],['Outstanding utang',amount(summary.debt)],[],
+      ['Date and time','Brand','Flavor','Customer','Quantity','Unit selling price','Sale total','Payment status','Collected','Outstanding']
+    ];
+    filtered.forEach(s=>lines.push([new Date(s.date).toLocaleString(),s.line,s.flavor,s.customer||'',s.quantity,amount(s.unitPrice),amount(saleTotal(s)),paymentLabel(s.paymentStatus),amount(salePaid(s)),amount(saleBalance(s))]));
+    const content='\uFEFF'+lines.map(row=>row.map(csvValue).join(',')).join('\r\n'),blob=new Blob([content],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=`sales-${period}-${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.csv`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify(`${period==='week'?'Weekly':'Monthly'} report downloaded`);
+  }
+  function renderUtang(){
+    const open=sales.filter(s=>s.paymentStatus!=='full').sort((a,b)=>new Date(b.date)-new Date(a.date)),body=document.getElementById('utangRows');body.innerHTML='';
+    document.getElementById('utangBalance').textContent=money(open.reduce((sum,s)=>sum+(saleBalance(s)||0),0));document.getElementById('utangCount').textContent=open.length.toLocaleString();document.getElementById('utangCustomers').textContent=new Set(open.map(s=>(s.customer||'').trim()).filter(Boolean)).size.toLocaleString();
+    open.forEach(s=>{const tr=document.createElement('tr'),date=new Date(s.date);tr.innerHTML=`<td>${Number.isNaN(date.getTime())?'':date.toLocaleDateString()}</td><td>${escapeHtml(s.customer||'—')}</td><td><div class="product-cell"><span class="product-name"></span><span class="flavor"></span></div></td><td class="money">${saleTotal(s)===null?'—':money(saleTotal(s))}</td><td class="money">${salePaid(s)===null?'—':money(salePaid(s))}</td><td class="money">${saleBalance(s)===null?'—':money(saleBalance(s))}</td><td><div class="tools"><select class="filter" data-payment-select="${s.id}" aria-label="Payment status for ${escapeHtml(s.customer||s.flavor)}"><option value="unpaid" ${s.paymentStatus==='unpaid'?'selected':''}>Unpaid</option><option value="half" ${s.paymentStatus==='half'?'selected':''}>Half paid</option><option value="full">Paid in full</option></select><button class="btn small" data-payment-save="${s.id}">Save</button></div></td>`;tr.querySelector('.product-name').textContent=s.line;tr.querySelector('.flavor').textContent=s.flavor;body.append(tr);});
+    document.getElementById('utangEmpty').hidden=open.length>0;document.getElementById('utangRowCount').textContent=`${open.length} open ${open.length===1?'entry':'entries'}`;
+  }
+  const modal=document.getElementById('modal');
+  function openForm(type,item=null){
+    modal.classList.remove('wide');
+    editId=item?.id||null; const title={addBrand:'Add brand and flavors',edit:'Edit flavor',count:'Set stock count',sale:'Record a sale',restock:'Restock flavor'}[type];
+    document.getElementById('modalTitle').textContent=title;
+    const fields=document.getElementById('modalFields');
+    if(type==='addBrand'){
+      const brands=[...new Set(items.map(x=>x.line))];
+      fields.innerHTML=`<div class="field"><label>Brand category</label><input id="brandInput" name="line" required maxlength="60" list="brandSuggestions" placeholder="Choose an existing brand or type a new one"><datalist id="brandSuggestions">${brands.map(b=>`<option value="${escapeHtml(b)}">`).join('')}</datalist><p id="brandValidation" class="help" aria-live="polite">Type a brand name to check whether it already exists.</p></div><div class="field"><label>Flavor list <span style="color:#929a94;font-weight:400">— one flavor per line, up to 20 per brand</span></label><textarea id="flavorsInput" name="flavors" required placeholder="Orange&#10;Bubblegum&#10;Mango"></textarea><p class="help"><span id="flavorLines">0</span> new flavors. Press Shift + Enter for the next flavor.</p></div><div class="field"><label>Starting quantity for each flavor</label><input name="qty" type="number" min="0" step="1" placeholder="Enter starting quantity" required></div><div class="field-row"><div class="field"><label>Puhunan (unit cost)</label><input name="cost" type="number" min="0" step="0.01" placeholder="Optional"></div><div class="field"><label>Usual selling price</label><input name="price" type="number" min="0" step="0.01" placeholder="Optional"></div></div><p class="help">Quantity, puhunan, and selling price are applied to every flavor line.</p><div class="modal-actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Add flavors</button></div>`;
+      const area=fields.querySelector('#flavorsInput'), counter=fields.querySelector('#flavorLines'), brandInput=fields.querySelector('#brandInput'), validation=fields.querySelector('#brandValidation');
+      const update=()=>{const count=area.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).length;counter.textContent=count;counter.style.color=count>20?'var(--red)':'';};
+      const validateBrand=()=>{const value=brandInput.value.trim(),match=items.find(i=>i.line.toLowerCase()===value.toLowerCase()),total=match?items.filter(i=>i.line===match.line).length:0;if(!value){validation.textContent='Type a brand name to check whether it already exists.';validation.style.color='';}else if(match){validation.textContent=total>=20?'This brand already exists and has reached its 20 flavor limit.':`This brand already exists. New flavors will be added to “${match.line}” (${20-total} slots available).`;validation.style.color=total>=20?'var(--red)':'var(--amber)';}else{validation.textContent='New brand category — it will be created when you add the flavors.';validation.style.color='var(--green)';}};
+      area.addEventListener('input',update); brandInput.addEventListener('input',validateBrand); update(); validateBrand();
+    } else if(type==='sale'||type==='restock'){
+      const opts=items.map(x=>`<option value="${x.id}" ${item?.id===x.id?'selected':''}>${escapeHtml(x.line)} — ${escapeHtml(x.flavor)}</option>`).join('');
+      fields.innerHTML=`<div class="field"><label>Product / flavor</label><select name="id" required>${opts}</select></div><div class="field-row"><div class="field"><label>Quantity</label><input name="amount" type="number" min="1" step="1" value="1" required></div><div class="field"><label>${type==='sale'?'Usual selling price':'Unit cost (optional)'}</label><input name="price" type="number" min="0" step="0.01" value="${item?.price??''}" placeholder="${type==='sale'?'Use listed price':'Optional'}"></div></div>${type==='sale'?`<div class="field"><label>Customer name <span style="font-weight:400;color:#929a94">(optional)</span></label><input name="customer" maxlength="80" placeholder="Enter customer name"></div><div class="field"><label>Payment status</label><select name="paymentStatus" required><option value="full">Paid in full</option><option value="half">Half paid</option><option value="unpaid">Unpaid</option></select><p class="help">Half paid records 50% collected and 50% outstanding.</p></div><p class="help">A sale subtracts stock and appears in Sales activity and Utang if there is a balance.</p>`:'<p class="help">Restock adds these units to the current count.</p>'}<div class="modal-actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">${type==='sale'?'Save sale':'Add stock'}</button></div>`;
+    } else {
+      fields.innerHTML=type==='edit'?`<div class="field"><label>Brand category</label><input name="line" required value="${escapeAttr(item.line)}"></div><div class="field"><label>Flavor</label><input name="flavor" required value="${escapeAttr(item.flavor)}"></div><div class="field-row"><div class="field"><label>Puhunan (unit cost)</label><input name="cost" type="number" min="0" step="0.01" value="${item.cost??''}" placeholder="Optional"></div><div class="field"><label>Usual selling price</label><input name="price" type="number" min="0" step="0.01" value="${item.price??''}" placeholder="Optional"></div></div><div class="field"><label>Quantity on hand</label><input name="qty" type="number" min="0" step="1" value="${item.qty??''}" placeholder="Not counted"></div><div class="modal-actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save flavor</button></div>`:`<div class="field-row"><div class="field"><label>Stock quantity</label><input name="qty" type="number" min="0" step="1" value="${item?.qty??''}" required placeholder="Enter counted units"></div><div class="field"><label>Low stock alert at</label><input name="threshold" type="number" min="0" step="1" value="${item?.threshold??2}"></div></div><p class="help">Use the physical quantity you counted. This sets the stock level.</p><div class="modal-actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save count</button></div>`;
+    }
+    fields.querySelector('[data-cancel]')?.addEventListener('click',()=>modal.close()); modal.showModal();
+  }
+  function openRestock(){
+    const brands=[...new Set(items.map(x=>x.line))].sort((a,b)=>a.localeCompare(b));
+    if(!brands.includes(restockBrand))restockBrand=brands[0]||'all';
+    modal.classList.add('wide'); document.getElementById('modalTitle').textContent='Restock by brand';
+    const fields=document.getElementById('modalFields');
+    fields.innerHTML=`<div class="brand-list" id="restockBrands" style="margin-bottom:12px"></div><div class="restock-list" id="restockItems"></div><div class="modal-actions"><button type="button" class="btn" data-cancel>Done</button></div>`;
+    const brandBox=fields.querySelector('#restockBrands'), list=fields.querySelector('#restockItems');
+    function paint(){
+      brandBox.innerHTML='';
+      brands.forEach(name=>{const b=document.createElement('button');b.type='button';b.className='brand-card'+(restockBrand===name?' active':'');b.dataset.restockBrand=name;b.innerHTML=`<strong>${escapeHtml(name)}</strong><small>${items.filter(x=>x.line===name).length} flavors</small>`;brandBox.append(b);});
+      list.innerHTML='';
+      items.filter(x=>x.line===restockBrand).forEach(x=>{const row=document.createElement('div');row.className='restock-row';row.innerHTML=`<div class="restock-name"><strong>${escapeHtml(x.flavor)}</strong><small>${escapeHtml(x.line)} · ${money(x.price)}</small></div><div class="qty-controls"><button type="button" aria-label="Remove one ${escapeHtml(x.flavor)}" data-step="-1" data-id="${x.id}" ${x.qty===null||x.qty===0?'disabled':''}>−</button><span>${x.qty===null?'—':Number(x.qty)}</span><button type="button" aria-label="Add one ${escapeHtml(x.flavor)}" data-step="1" data-id="${x.id}">+</button></div>`;list.append(row);});
+      if(!items.some(x=>x.line===restockBrand))list.innerHTML='<div class="empty">Choose a brand to see its flavors.</div>';
+    }
+    fields.onclick=e=>{const brand=e.target.closest('[data-restock-brand]');if(brand){restockBrand=brand.dataset.restockBrand;paint();return;}const stepButton=e.target.closest('[data-step]');if(!stepButton)return;const item=items.find(x=>x.id===stepButton.dataset.id);if(!item)return;item.qty=Math.max(0,(item.qty??0)+Number(stepButton.dataset.step));save();render();paint();};
+    fields.querySelector('[data-cancel]').onclick=()=>modal.close(); paint(); modal.showModal();
+  }
+  function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function escapeAttr(s){return escapeHtml(s);}
+  function notify(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+  document.getElementById('itemForm').addEventListener('submit',e=>{
+    e.preventDefault(); const d=Object.fromEntries(new FormData(e.currentTarget)); const type=document.getElementById('modalTitle').textContent;
+    if(type==='Add brand and flavors') {const flavors=d.flavors.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(flavors.length<1){notify('Enter at least one flavor');return;}const existing=items.find(i=>i.line.toLowerCase()===d.line.trim().toLowerCase());const brand=existing?.line||d.line.trim();const current=items.filter(i=>i.line===brand);if(current.length+flavors.length>20){notify(`This brand can have up to 20 flavors (${20-current.length} remaining)`);return;}const seen=new Set(current.map(i=>i.flavor.toLowerCase()));for(const f of flavors){const key=f.toLowerCase();if(seen.has(key)){notify(`Flavor already exists: ${f}`);return;}seen.add(key);}const now=Date.now();flavors.forEach((flavor,index)=>items.push({id:'p'+now+'-'+index,line:brand,flavor,cost:d.cost===''?null:Number(d.cost),price:d.price===''?null:Number(d.price),qty:Number(d.qty),threshold:2,legacy:''}));selectedBrand=brand;filter='all';document.getElementById('filter').value='all';query='';document.getElementById('search').value='';notify(`${flavors.length} flavor${flavors.length===1?'':'s'} added with ${d.qty} on hand each`);}
+    else if(type==='Edit flavor'){const x=items.find(i=>i.id===editId);Object.assign(x,{line:d.line.trim(),flavor:d.flavor.trim(),cost:d.cost===''?null:Number(d.cost),price:d.price===''?null:Number(d.price)});if(d.qty!=='')x.qty=Number(d.qty);notify('Flavor updated');}
+    else if(type==='Set stock count'){const x=items.find(i=>i.id===editId);x.qty=Number(d.qty);x.threshold=Number(d.threshold||0);notify('Stock count saved');}
+    else {const x=items.find(i=>i.id===d.id),amount=Number(d.amount); if(type==='Record a sale'&&x.qty===null){notify('Set a stock count before recording a sale');return;} if(type==='Record a sale'&&amount>x.qty){notify('Sale quantity exceeds stock on hand');return;} const unitPrice=d.price!==''?Number(d.price):x.price;x.qty=(x.qty??0)+(type==='Record a sale'?-amount:amount); if(type==='Record a sale'){if(d.price!=='')x.price=Number(d.price);sales.unshift({id:'s'+Date.now(),date:new Date().toISOString(),line:x.line,flavor:x.flavor,quantity:amount,unitPrice:unitPrice??null,customer:(d.customer||'').trim(),paymentStatus:d.paymentStatus||'full'});saveSales();renderSales();notify('Sale recorded');}else{if(d.price!=='')x.cost=Number(d.price);notify('Stock added');}}
+    save();render();modal.close();
+  });
+  document.getElementById('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const x=items.find(i=>i.id===b.dataset.id),a=b.dataset.action;openForm(a==='edit'?'edit':a==='count'?'count':'sale',x);});
+  document.getElementById('brandList').addEventListener('click',e=>{const b=e.target.closest('button[data-brand]');if(!b)return;selectedBrand=b.dataset.brand;render();});
+  document.getElementById('addBtn').onclick=()=>openForm('addBrand'); document.getElementById('mobileAdd').onclick=()=>openForm('addBrand');
+  document.getElementById('restockBtn').onclick=openRestock; document.getElementById('mobileRestock').onclick=openRestock;
+  document.getElementById('closeModal').onclick=()=>modal.close();
+  document.getElementById('search').addEventListener('input',e=>{query=e.target.value;render();}); document.getElementById('filter').addEventListener('change',e=>{filter=e.target.value;render();});
+  function showView(name){const isSales=name==='sales',isUtang=name==='utang';document.getElementById('inventoryView').hidden=isSales||isUtang;document.getElementById('salesView').hidden=!isSales;document.getElementById('utangView').hidden=!isUtang;document.getElementById('salesNav').classList.toggle('active',isSales);document.getElementById('utangNav').classList.toggle('active',isUtang);document.getElementById('inventoryNav').classList.toggle('active',!isSales&&!isUtang);document.getElementById('crumbSection').textContent=isSales?'Sales activity':isUtang?'Utang':'Inventory';if(isSales)renderSales();if(isUtang)renderUtang();}
+  document.getElementById('salesNav').onclick=()=>showView('sales');
+  document.getElementById('utangNav').onclick=()=>showView('utang');
+  document.getElementById('inventoryNav').onclick=()=>showView('inventory');
+  document.getElementById('mobileSales').onclick=()=>showView('sales');
+  document.getElementById('mobileUtang').onclick=()=>showView('utang');
+  document.getElementById('mobileInventory').onclick=()=>showView('inventory');
+  document.getElementById('backToInventory').onclick=()=>showView('inventory');
+  document.getElementById('backToInventoryFromUtang').onclick=()=>showView('inventory');
+  document.getElementById('salesBrandFilter').addEventListener('change',e=>{salesBrand=e.target.value;renderSales();});
+  document.querySelectorAll('[data-report-download]').forEach(button=>button.addEventListener('click',()=>downloadReport(button.dataset.reportDownload)));
+  document.getElementById('utangRows').addEventListener('click',e=>{const b=e.target.closest('[data-payment-save]');if(!b)return;const sale=sales.find(s=>s.id===b.dataset.paymentSave),select=document.querySelector(`[data-payment-select="${b.dataset.paymentSave}"]`);if(!sale||!select)return;sale.paymentStatus=select.value;saveSales();renderSales();notify('Payment status updated');});
+  const profileModal=document.getElementById('profileModal');
+  document.getElementById('profileButton').onclick=()=>{document.getElementById('ownerNameInput').value=ownerName;profileModal.showModal();};
+  document.getElementById('closeProfile').onclick=()=>profileModal.close();document.getElementById('cancelProfile').onclick=()=>profileModal.close();
+  document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();ownerName=document.getElementById('ownerNameInput').value.trim()||'Owner';localStorage.setItem(PROFILE_KEY,ownerName);applyOwner();profileModal.close();notify('Owner profile saved');});
+  applyOwner();render();renderSales();
+</script>
+</body>
+</html>
